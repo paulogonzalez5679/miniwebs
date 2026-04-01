@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en" >
+<head>
+  <meta charset="UTF-8">
+  <title>Gaby ❤️❤️❤️</title>
+  <link rel="stylesheet" href="./style.css">
+
+</head>
+<body>
+<!-- partial:index.partial.html -->
+<!DOCTYPE html>
+
+<html>
+
+  <head>
+
+    <title>heart aanimation</title>
+
+    <meta name="Generator" content="EditPlus" />
+
+    <meta name="Author" content="" />
+
+    <meta name="Keywords" content="" />
+
+    <meta name="Description" content="" />
+
+    <link rel="stylesheet" href="styles.css" />
+
+  </head>
+
+  <body>
+
+    <div class="box">
+      <canvas id="pinkboard"></canvas> 
+    </div>
+    <div id="specialMsg" style="
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, 20%);
+      color: #ff69b4;
+      font-size: 2rem;
+      font-weight: bold;
+      font-family: Arial, sans-serif;
+      text-align: center;
+      z-index: 10;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 1.2s, transform 1.2s;
+      max-width: 90vw;
+    ">
+      Insisto, debería cobrar por habitar en mi mente, porque cada pensamiento que me lleva a ti se queda procesando en un hechizo silencioso. Y cuando sonríes, me pierdo en la belleza de tu presencia. Tu forma de ser ilumina todo a tu alrededor y me inspira profundamente. Me encanta estar contigo y cada momento a tu lado se siente especial. Gracias por estar, por escuchar y por ser tan extraordinaria
+    </div>
+    <script>
+      setTimeout(function() {
+        var msg = document.getElementById('specialMsg');
+        msg.style.opacity = '1';
+        msg.style.transform = 'translate(-50%, -50%)';
+        setTimeout(function() {
+          msg.style.opacity = '0';
+        }, 20000);
+      }, 3000);
+      // Redirigir a la siguiente página después de 25 segundos
+      setTimeout(function() {
+        window.location.href = '../out/index.html';
+      }, 25000);
+    </script>
+    <script src="script.js"></script>
+
+  </body>
+
+</html>
+<!-- partial -->
+  <script  src="./script.js"></script>
+
+</body>
+</html>

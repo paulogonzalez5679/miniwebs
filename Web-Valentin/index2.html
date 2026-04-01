@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <title>San Valentín 💗</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            background: black;
+            overflow: hidden;
+            font-family: Arial, sans-serif
+        }
+
+        canvas {
+            display: block
+        }
+
+        button {
+            position: absolute;
+            background: transparent;
+            border: 2px solid #ff7abf;
+            color: #ff7abf;
+            padding: 15px 35px;
+            font-size: 20px;
+            border-radius: 40px;
+            cursor: pointer;
+            z-index: 20
+        }
+
+        button:hover {
+            background: #ff7abf;
+            color: black
+        }
+
+        #startBtn {
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%)
+        }
+
+        #yesBtn,
+        #noBtn {
+            display: none;
+            top: 68%
+        }
+
+        #yesBtn {
+            left: 40%
+        }
+
+        #noBtn {
+            left: 55%
+        }
+    </style>
+</head>
+
+<body>
+
+    <button id="startBtn">Iniciar</button>
+    <button id="yesBtn">Sí 💗</button>
+    <button id="noBtn">No 🙈</button>
+
+    <canvas id="canvas"></canvas>
+
+    <script>
+        const canvas = document.getElementById("canvas");
+        const ctx = canvas.getContext("2d");
+        const PINK = "#ff7abf";
+        canvas.width = innerWidth; canvas.height = innerHeight;
+        onresize = () => { canvas.width = innerWidth; canvas.height = innerHeight }
+
+        /* === ESTRELLAS DE FONDO === */
+        let stars = [];
+        class Star {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.vx = (Math.random() - 0.5) * 0.3;
+                this.vy = (Math.random() - 0.5) * 0.3;
+                this.size = Math.random() * 2 + 0.5;
+            }
+            update() {
+                this.x += this.vx; this.y += this.vy;
+                if (this.x < 0) this.x = canvas.width;
+                if (this.x > canvas.width) this.x = 0;
+                if (this.y < 0) this.y = canvas.height;
+                if (this.y > canvas.height) this.y = 0;
+                ctx.fillStyle = PINK;
+                ctx.fillRect(this.x, this.y, this.size, this.size);
+            }
+        }
+        function initStars() { stars = []; for (let i = 0; i < 900; i++)stars.push(new Star()); }
+        function animateStars() { ctx.clearRect(0, 0, canvas.width, canvas.height); stars.forEach(s => s.update()); requestAnimationFrame(animateStars); }
+        initStars(); animateStars();
+
+        /* === TEXTO ==> particulas === */
+        let textParticles = [];
+        class TextParticle {
+            constructor(x, y) {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.tx = x; this.ty = y;
+                this.vx = 0; this.vy = 0;
+            }
+            update() { this.vx += (this.tx - this.x) * 0.006; this.vy += (this.ty - this.y) * 0.006; this.vx *= 0.94; this.vy *= 0.94; this.x += this.vx; this.y += this.vy; ctx.fillRect(this.x, this.y, 2.5, 2,5); }
+        }
+
+        function createText(txt, size, cb) {
+            textParticles = []; ctx.clearRect(0, 0, canvas.width, canvas.height);
+            const base = canvas.width < 600 ? canvas.width * 0.09 : canvas.width * 0.06;
+            const s = Math.max(22, Math.min(size, base));
+
+            ctx.font = `bold ${s}px Arial`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+            const lines = txt.split("\n"), lh = s * 1.3;
+            const startY = canvas.height / 2 - (lines.length * lh) / 2 + lh / 2;
+            ctx.shadowColor = PINK;
+            ctx.shadowBlur = canvas.width < 600 ? 10 : 15;
+            lines.forEach((l, i) => ctx.fillText(l, canvas.width / 2, startY + i * lh));
+            const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+            for (let y = 0; y < canvas.height; y += 4)for (let x = 0; x < canvas.width; x += 4)
+                if (data[(y * canvas.width + x) * 4 + 3] > 150) textParticles.push(new TextParticle(x, y));
+            let alpha = 0, hold = 350, phase = "in";
+            function anim() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                ctx.globalAlpha = alpha; ctx.fillStyle = PINK; textParticles.forEach(p => p.update()); ctx.globalAlpha = 1;
+                if (phase === "in") { alpha += 0.01; if (alpha >= 1) phase = "hold"; }
+                else if (phase === "hold") { if (--hold <= 0) phase = "out"; }
+                else alpha -= 0.005;
+                if (alpha > 0) requestAnimationFrame(anim); else cb && cb();
+                ctx.shadowBlur = 0;
+
+            }
+            anim();
+        }
+
+        const texts = [
+            "Hola niña 💗",
+            "Estaba pensando \n en algo… ✨",
+            "quisiera hacerte \n una propuesta... ✨",
+            "decente! jaja :D",
+            "Se acerca San Valentín… 💕\ndía del amor y amistad ✨",
+            "Y pensé que sería bonito \n salir un rato ☕",
+            "Reírnos un poco,\nhablar de cualquier cosa",
+            "Una cena tranquila 🍽️\ny un vino pendiente jaja 🍷",
+            "Quisiera secuestrarte \n un momento :3",
+            "Ya sea el 13 o el 14,\n 8pm \nlo coordinamos ",
+            "¿Te gustaría \n ser mi Valentine\npor segundo  \naño consecutivo? \njajaja ✨ :) "
+        ];
+        function playSequence(i = 0) {
+            if (i >= texts.length) { yesBtn.style.display = "block"; noBtn.style.display = "block"; return; }
+            createText(texts[i], 58, () => playSequence(i + 1));
+        }
+
+        /* === CORAZONES === */
+        let hearts = [], miniHearts = [];
+        class Heart {
+            constructor() { this.x = canvas.width / 2 + (Math.random() - 0.5) * 120; this.y = canvas.height / 2 + (Math.random() - 0.5) * 80; this.life = 0; }
+            update() {
+                this.life++;
+                ctx.save(); ctx.translate(this.x, this.y);
+                ctx.beginPath();
+                for (let t = 0; t < Math.PI * 2; t += 0.05) {
+                    let x = 16 * Math.pow(Math.sin(t), 3);
+                    let y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+                    ctx.lineTo(x, y);
+                }
+                ctx.fillStyle = PINK; ctx.fill(); ctx.restore();
+                if (this.life > 120) this.explode();
+            }
+            explode() { for (let i = 0; i < 40; i++)miniHearts.push(new MiniHeart(this.x, this.y)); hearts.splice(hearts.indexOf(this), 1); }
+        }
+        class MiniHeart {
+            constructor(x, y) { this.x = x; this.y = y; this.vx = (Math.random() - 0.5) * 6; this.vy = (Math.random() - 0.5) * 6; this.life = 100; }
+            update() { this.x += this.vx; this.y += this.vy; this.life--; ctx.globalAlpha = this.life / 100; ctx.fillRect(this.x, this.y, 2, 2); ctx.globalAlpha = 1; }
+        }
+
+        function romanticHearts() {
+            let start = Date.now();
+            function anim() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                hearts.forEach(h => h.update());
+                miniHearts.forEach(m => m.update());
+                miniHearts = miniHearts.filter(m => m.life > 0);
+                if (Date.now() - start < 6000 && Math.random() < 0.1) hearts.push(new Heart());
+                if (hearts.length === 0 && miniHearts.length === 0 && Date.now() - start > 6000) {
+                    bigHeartPhase();
+                    return;
+                }
+                requestAnimationFrame(anim);
+            }
+            anim();
+        }
+
+        /* ===== CORAZÓN FINAL + EXPLOSIÓN + REDIRECCIÓN ===== */
+        function bigHeartPhase() {
+            let beat = 0, cycles = 0;
+            function anim() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                beat += 0.05;
+                let scale = 1 + Math.sin(beat) * 0.08;
+                ctx.save(); ctx.translate(canvas.width / 2, canvas.height / 2); ctx.scale(scale * 8, scale * 8);
+                ctx.beginPath();
+                for (let t = 0; t < Math.PI * 2; t += 0.04) {
+                    let x = 16 * Math.pow(Math.sin(t), 3);
+                    let y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+                    ctx.lineTo(x, y);
+                }
+                ctx.fillStyle = PINK; ctx.fill(); ctx.restore();
+                if (Math.sin(beat) > 0.98) cycles++;
+                if (cycles < 3) requestAnimationFrame(anim);
+                else finalExplosion();
+            }
+            finalExplosion();
+        }
+
+        function finalExplosion() {
+            let expl = [];
+            const cx = canvas.width / 2, cy = canvas.height / 2;
+            for (let t = 0; t < Math.PI * 2; t += 0.02) {
+                let x = 16 * Math.pow(Math.sin(t), 3);
+                let y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+                expl.push({ x: cx + x * 10, y: cy + y * 10, vx: (Math.random() - 0.5) * 8, vy: (Math.random() - 0.5) * 8, life: 100 });
+            }
+            function anim() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                ctx.fillStyle = PINK;
+                expl.forEach(e => {
+                    e.x += e.vx; e.y += e.vy; e.life--;
+                    ctx.globalAlpha = e.life / 100; ctx.fillRect(e.x, e.y, 3, 3); ctx.globalAlpha = 1;
+                });
+                expl = expl.filter(e => e.life > 0);
+                if (expl.length > 0) requestAnimationFrame(anim);
+                else window.location.href = "https://thats-spam-town-graphic.trycloudflare.com";
+            }
+            anim();
+        }
+
+        /* === EVENTOS === */
+        startBtn.onclick = () => {
+            const music = document.getElementById("bgMusic");
+
+            music.volume = 0;
+            music.play();
+
+            // Fade in romántico
+            let v = 0;
+            const fade = setInterval(() => {
+                v += 0.02;
+                music.volume = Math.min(v, 0.6);
+                if (v >= 0.6) clearInterval(fade);
+            }, 150);
+
+            startBtn.style.display = "none";
+            playSequence();
+        };
+        yesBtn.onclick = () => { yesBtn.style.display = "none"; noBtn.style.display = "none"; romanticHearts(); }
+        noBtn.onmouseover = () => { noBtn.style.left = Math.random() * 70 + 10 + "%"; noBtn.style.top = Math.random() * 70 + 20 + "%"; }
+
+    </script>
+    <audio id="bgMusic" loop preload="auto">
+        <source
+            src="https://firebasestorage.googleapis.com/v0/b/buybuycenter-5d02b.appspot.com/o/qloo-lyrics-ft-kreamly.mp3?alt=media&token=c5289a14-500a-478c-962d-2b5f67baa58a"
+            type="audio/mpeg">
+    </audio>
+</body>
+
+</html>

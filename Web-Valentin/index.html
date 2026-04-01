@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Para ti ✨</title>
+
+    <style>
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            background: black;
+            overflow: hidden;
+            font-family: Arial, sans-serif;
+        }
+
+        canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+        }
+
+        button {
+            position: absolute;
+            padding: 14px 30px;
+            font-size: 18px;
+            border-radius: 30px;
+            border: none;
+            cursor: pointer;
+        }
+
+        #start {
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: #ff4d6d;
+            color: white;
+        }
+
+        #buttons {
+            position: absolute;
+            top: 60%;
+            width: 100%;
+            text-align: center;
+            display: none;
+        }
+
+        #yes {
+            background: #ff4d6d;
+            color: white;
+        }
+
+        #no {
+            background: gray;
+            position: absolute;
+        }
+    </style>
+</head>
+
+<body>
+
+    <canvas id="canvas"></canvas>
+    <button id="start">Iniciar</button>
+
+    <div id="buttons">
+        <button id="yes">Sí 💖</button>
+        <button id="no">No 😅</button>
+    </div>
+
+    <script>
+        /* ===================== CANVAS ===================== */
+        const canvas = document.getElementById("canvas");
+        const ctx = canvas.getContext("2d");
+        canvas.width = innerWidth;
+        canvas.height = innerHeight;
+
+        let particles = [];
+        let mouse = { x: 0, y: 0 };
+
+        window.addEventListener("mousemove", e => {
+            mouse.x = e.x;
+            mouse.y = e.y;
+        });
+
+        class Particle {
+            constructor(x, y, color = "white") {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.tx = x;
+                this.ty = y;
+                this.color = color;
+                this.size = 1.6;
+            }
+
+            draw() {
+                ctx.fillStyle = this.color;
+                ctx.fillRect(this.x, this.y, this.size, this.size);
+            }
+
+            update() {
+                this.x += (this.tx - this.x) * 0.05;
+                this.y += (this.ty - this.y) * 0.05;
+
+                const dx = this.x - mouse.x;
+                const dy = this.y - mouse.y;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+                if (dist < 80) {
+                    this.x += dx * 0.04;
+                    this.y += dy * 0.04;
+                }
+                this.draw();
+            }
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => p.update());
+            requestAnimationFrame(animate);
+        }
+        animate();
+
+        /* ===================== TEXTO COMO CONSTELACIÓN ===================== */
+        function createText(text, color = "white", size = 70) {
+            particles = [];
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            ctx.fillStyle = "white";
+            ctx.font = `bold ${size}px Arial`;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+
+            const lines = text.split("\n");
+            lines.forEach((line, i) => {
+                ctx.fillText(
+                    line,
+                    canvas.width / 2,
+                    canvas.height / 2 + i * size
+                );
+            });
+
+            const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+
+            for (let y = 0; y < canvas.height; y += 4) {
+                for (let x = 0; x < canvas.width; x += 4) {
+                    const i = (y * canvas.width + x) * 4;
+                    if (data[i + 3] > 150) {
+                        particles.push(new Particle(x, y, color));
+                    }
+                }
+            }
+        }
+
+        /* ===================== CORAZÓN DE PARTÍCULAS ===================== */
+        function heart() {
+            particles = [];
+            for (let t = 0; t < Math.PI * 2; t += 0.02) {
+                let x = 16 * Math.pow(Math.sin(t), 3);
+                let y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+                particles.push(
+                    new Particle(
+                        canvas.width / 2 + x * 12,
+                        canvas.height / 2 + y * 12,
+                        "red"
+                    )
+                );
+            }
+        }
+
+        /* ===================== FLUJO ===================== */
+        const start = document.getElementById("start");
+        const buttons = document.getElementById("buttons");
+        const noBtn = document.getElementById("no");
+        const yesBtn = document.getElementById("yes");
+
+        start.onclick = () => {
+            start.style.display = "none";
+
+            createText("Hola niña ✨");
+            setTimeout(() => {
+                createText(
+                    "Se acerca San Valentín 💫\nPreparé algo especial para ti\nQuisiera pasar este día contigo",
+                    "white",
+                    48
+                );
+            }, 4000);
+
+            setTimeout(() => {
+                buttons.style.display = "block";
+                noBtn.style.left = "55%";
+                noBtn.style.top = "0px";
+            }, 9000);
+        };
+
+        noBtn.onmouseover = () => {
+            noBtn.style.left = Math.random() * 80 + "%";
+            noBtn.style.top = Math.random() * 60 + "px";
+        };
+
+        yesBtn.onclick = () => {
+            buttons.style.display = "none";
+            heart();
+
+            let beats = 0;
+            const pulse = setInterval(() => {
+                beats++;
+                if (beats === 3) {
+                    clearInterval(pulse);
+                    createText("💖 Sabía que dirías que sí 💖", "white", 50);
+                }
+            }, 800);
+        };
+    </script>
+
+</body>
+
+</html>
